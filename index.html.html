@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz 29 Domande</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; text-align:center; padding:30px; }
+    .quiz-container { background:#fff; padding:20px; border-radius:8px; display:inline-block; max-width:650px;
+      box-shadow:0 0 10px rgba(0,0,0,0.2); }
+    .question { font-size:20px; margin-bottom:15px; }
+    .btn { display:block; margin:8px auto; padding:10px 15px; width:280px; border:none;
+      border-radius:5px; background:#3498db; color:#fff; cursor:pointer; }
+    .btn:hover { background:#2980b9; }
+    .feedback { margin:10px; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div id="quiz"></div>
+    <div id="feedback" class="feedback"></div>
+    <button id="nextBtn" class="btn" style="display:none;">Prossima domanda</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+const quizData = [
+  { question: "La fase più importante per un corretto trattamento endodontico è la:", answers: ["fase della detersione canalare", "fase dello shaping canalare", "fase dell'otturazione canalare", "fase della tecnica radiografica", "fase diagnostica"], correct: 4 },
+  { question: "Un test termico si effettua:", answers: ["spruzzando sui denti un getto d'aria", "spruzzando sui denti un getto d'acqua fredda", "posizionando un portatore di calore sul dente in esame", "facendo assumere al paziente un liquido molto caldo", "posizionando una sostanza fredda in prossimità del terzo cervicale del dente"], correct: 4 },
+  { question: "La terapia della pulpite irreversibile è:", answers: ["terapia antibiotica", "pulpotomia", "pulpectomia", "incappucciamento diretto", "incappucciamento indiretto"], correct: 2 },
+  { question: "La tecnica radiografica più consigliabile:", answers: ["tecnica della parallela", "tecnica della bisettrice", "usare una pinzetta come porta lastrina", "far tenere al paziente la lastra in bocca", "usare sempre lastre endorali piccole"], correct: 0 },
+  { question: "La pressione media tissutale della polpa dentale è:", answers: ["25mm Hg", "10mm Hg", "100mm Hg", "500mm Hg", "1000mm Hg"], correct: 1 },
+  { question: "L'ipersensibilità dentinale è una conseguenza di:", answers: ["una necrosi", "una frattura radicolare", "una Parodontite Apicale Acuta", "un'infiammazione pulpare di tipo reversibile", "un ascesso ricorrente"], correct: 3 },
+  { question: "Una parodontite apicale acuta si diagnostica attraverso:", answers: ["test elettrici", "test di cavità", "presenza di evidente tumefazione/lesione apicale", "test della percussione e palpazione", "test della transilluminazione"], correct: 3 },
+  { question: "La diagnosi differenziale tra granuloma e cisti si effettua con:", answers: ["un esame radiografico endorale", "test dell'anestesia e sensibilità", "intervento chirurgico apicale", "un esame istologico", "una T.A.C"], correct: 3 },
+  { question: "La sindrome del dente incrinato presenta:", answers: ["una lesione alla forcazione", "un sondaggio parodontale aumentato", "una incrinatura in presenza di otturazioni", "una risposta negativa ai test pulpari", "un dolore acuto alla palpazione"], correct: 2 },
+  { question: "I segni/sintomi di una frattura verticale di radice sono:", answers: ["dolore al caldo", "ampi sondaggi parodontali su tutta la circonferenza del dente", "difetto puntiforme, dolore sordo, tumefazione, dolore di tipo masticatorio", "presenza di ampia lesione apicale", "dolore che scompare con l'applicazione di una sostanza fredda"], correct: 2 },
+  { question: "Gli elementi dentali che si fratturano con più frequenza sono:", answers: ["incisivi inferiori", "canini superiori", "incisivi superiori", "premolari e molari", "canini inferiori"], correct: 3 },
+  { question: "Il test elettrico valuta:", answers: ["la presenza di lesioni periapicali", "lo stato di vitalità pulpare", "la sensibilità allo stimolo termico caldo", "la sensibilità allo stimolo termico freddo", "nessuna delle precedenti domande"], correct: 1 },
+  { question: "Nell'ipersensibilità dentinale il dolore agli stimoli termici è:", answers: ["aumentato", "aumentato soprattutto al freddo", "aumentato soprattutto al caldo", "diminuito", "diminuito con il freddo"], correct: 1 },
+  { question: "Nelle patologie periapicali il paziente riesce ad indicare il dente responsabile:", answers: ["mai", "solo in presenza di una fistola", "solo in presenza di un gonfiore", "spesso", "solo se noi evochiamo dolore alla pressione"], correct: 4 },
+  { question: "Le tecniche radiografiche con metodica TC Cone Beam sono:", answers: ["possono essere molto valide per indicare processi patologici cronici a livello periapicale", "troppo complicate", "troppo costose", "non utili in campo endodontico", "di poca rilevanza in campo endodontico"], correct: 0 },
+  { question: "La terapia della frattura verticale di radice consiste nel:", answers: ["rifacimento del manufatto protesico", "avulsione del dente", "curettage della zona della frattura", "drenaggio e medicazione con MTA nella zona della frattura", "terapia canalare e conservativa"], correct: 1 },
+  { question: "Una parodontite apicale cronica si evidenzia per mezzo di esami:", answers: ["solo radiografici", "solo clinici", "clinici e radiografici", "con i test elettrici", "con prove di sollecitazione termica"], correct: 0 },
+  { question: "Le pulpiti sono patologie acute irreversibili della polpa dentale:", answers: ["vero", "falso", "vero in parte, perchè esitono anche le forme croniche", "falso in parte, perchè esistono anche le patologie reversibili acute", "vero in parte, perchè sono presenti solo quando il dolore è acuto"], correct: 3 },
+  { question: "Gli esami strumentali per accertare la vitalità pulpare possono essere:", answers: ["test mediante flussimetria laser-doppler", "test mediante pulso-ossimetria", "test con applicazione di stimolazione elettrica", "test con applicazione di stimoli termici", "tutti i precedenti"], correct: 4 },
+  { question: "Durante un trattamento canalare su quale dente è importante andare a cercare il canale M-V2 tra i denti sotto elencati:", answers: ["il 1° molare inferiore", "il 2° molare inferiore", "il 1° molare superiore", "il 1° premolare superiore", "in tutti i molari decidui"], correct: 2 },
+  { question: "Utilizzando strumenti in Ni-Ti, da cosa dipende principalmente lo stress da flessione:", answers: ["dalla lunghezza dello strumento", "dall'attitudine dell'operatore", "dall'anatomia originaria del canale", "dal tempo di permanenza nel canale", "tutte le risposte"], correct: 2 },
+  { question: "Utilizzando strumenti rotanti in Ni-Ti la frattura da torsione solitamente avviene:", answers: ["negli ultimi millimetri dello strumento", "verso il manico", "è casuale", "nessuna delle risposte", "tutte le risposte"], correct: 0 },
+  { question: "Qual è ad oggi l'irrigante considerato più efficace:", answers: ["la soluzione fisiologica", "l'ipoclorito di sodio", "la cetrimide gluconata", "l'acqua ossigenata", "l'EDTA"], correct: 1 },
+  { question: "Qual è la regola che ci permette di sapere se un molare deciduo molto compromesso è curabile:", answers: ["età del paziente tra 6 e 9 anni", "valutazione se il dente è vitale", "con la presenza di una fistola sarebbe opportuno eseguire una pulpotomia", "la presenza di un tetto osseo tra l'elemento da trattenere e il permanente", "si procede comunque alla pulpectomia"], correct: 3 },
+  { question: "L'incappucciamento diretto della polpa:", answers: ["è raccomandato nei denti decidui in particolare se il bimbo è piccolo", "è sempre consigliabile sia nei decidui che nei permanenti", "non è raccomandato negli elementi decidui", "non si esegue negli elementi ad apice immaturo", "si possono usare cementi non sterili"], correct: 2 },
+  { question: "Apicogenesi:", answers: ["è il processo di formazione dell'apice dentale nel bambino appena nato prima dell'eruzione dei primi decidui", "è il trattamento degli elementi dentali ad apice beante, ha lo scopo, mantenendo la vitalità dentale, di garantire non solo una chiusura fisiologica dell'apice ma anche di rendere favorevole il rapporto corona radice, consolidando le pareti radicolari altrimenti caratterizzate da un'estrema sottigliezza e quindi fragilità", "è il trattamento degli elementi dentali necrotici ad apice beante, ha lo scopo di garantire non solo una chiusura fisiologica dell'apice, ma anche di rendere favorevole il rapporto corona radice, consolidando le pareti radicolari altrimenti caratterizzate da un'estrema sottigliezza e quindi fragilità", "è il processo che avviene utilizzando EDTA"], correct: 1 },
+  { question: "Apecificazione:", answers: ["è il processo di formazione dell'apice che avviene utilizzando cementi a base di ossido di zinco ed eugenolo", "è il trattamento degli elementi dentali vitali ad apice immaturo", "è il trattamento degli elementi dentali necrotici ad apice immaturo", "è il processo che avviene utilizzando una pasta a base di antibiotico e pasta iodofomica"], correct: 2 },
+  { question: "Terapia della pulpite reversibile:", answers: ["per alleviare il dolore si consiglia di fare risciacqui con acqua calda più volte durante la giornata", "cercare di rimuovere la causa che l'ha determinata", "trattare esclusivamente con terapia antibiotica", "trattare il dente endodonticamente"], correct: 1 },
+  { question: "Terapia della pulpite irreversibile:", answers: ["per alleviare il dolore si consiglia di fare risciacqui con acqua fredda più volte durante la giornata", "cercare di rimuovere la causa che l'ha determinata", "trattare esclusivamente con terapia antibiotica", "trattare il dente endodonticamente"], correct: 3 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const quizEl = document.getElementById("quiz");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const resultEl = document.getElementById("result");
+
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+const shuffledQuestions = shuffle([...quizData]);
+
+function loadQuestion(){
+  feedbackEl.textContent="";
+  nextBtn.style.display="none";
+  const q = shuffledQuestions[currentQuestion];
+  const answersWithIndex = q.answers.map((a,i)=>({text:a,index:i}));
+  const shuffledAnswers = shuffle(answersWithIndex);
+  quizEl.innerHTML = `
+    <div class="question">${q.question}</div>
+    ${shuffledAnswers.map(a => 
+      `<button class="btn answerBtn" onclick="checkAnswer(${a.index})">${a.text}</button>`
+    ).join("")}
+  `;
+}
+
+function checkAnswer(ansIndex){
+  const q = shuffledQuestions[currentQuestion];
+  if(ansIndex === q.correct){
+    feedbackEl.textContent = "✅ Risposta corretta!";
+    score++;
+  }else{
+    const correctText = q.answers[q.correct];
+    feedbackEl.textContent = `❌ Risposta sbagliata! La risposta corretta era: "${correctText}"`;
+  }
+  document.querySelectorAll(".answerBtn").forEach(b=>b.disabled=true);
+  nextBtn.style.display="inline-block";
+}
+
+nextBtn.addEventListener("click",()=>{
+  currentQuestion++;
+  if(currentQuestion < shuffledQuestions.length){
+    loadQuestion();
+  }else{
+    quizEl.innerHTML="";
+    feedbackEl.textContent="";
+    nextBtn.style.display="none";
+    resultEl.innerHTML = `<h2>Hai totalizzato ${score} punti su ${shuffledQuestions.length}!</h2>`;
+  }
+});
+
+loadQuestion();
+</script>
+</body>
+</html>
